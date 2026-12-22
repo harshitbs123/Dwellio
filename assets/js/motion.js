@@ -175,19 +175,48 @@
      3. LIGHTWEIGHT CLICK INTERACTIONS (PURE CSS ANIMATION TRIGGER)
      -------------------------------------------------------------------------- */
   function initMicroInteractions() {
-    // Wishlist Heart Pop (Triggers pure CSS @keyframes heartPop)
+    // Wishlist Heart Pop + Persistent Atlas Toggle
     const heartBtns = document.querySelectorAll('.heart-btn-motion');
     heartBtns.forEach((btn) => {
-      btn.addEventListener('click', (e) => {
+      btn.addEventListener('click', async (e) => {
         e.preventDefault();
         e.stopPropagation();
 
-        btn.classList.toggle('liked');
+        const listingId = btn.getAttribute('data-listing-id');
+        if (!listingId) {
+          btn.classList.toggle('liked');
+          btn.classList.remove('pop');
+          void btn.offsetWidth;
+          btn.classList.add('pop');
+          return;
+        }
 
-        // Trigger CSS keyframe pop animation without GSAP
-        btn.classList.remove('pop');
-        void btn.offsetWidth; // Force reflow for re-trigger
-        btn.classList.add('pop');
+        try {
+          const res = await fetch(`/listings/${listingId}/wishlist`, {
+            method: 'POST',
+            headers: { Accept: 'application/json' },
+          });
+
+          if (res.status === 401) {
+            const data = await res.json().catch(() => ({}));
+            window.location.href = data.loginUrl || '/login';
+            return;
+          }
+
+          if (!res.ok) return;
+          const data = await res.json();
+
+          document.querySelectorAll(`.heart-btn-motion[data-listing-id="${listingId}"]`).forEach((el) => {
+            el.classList.toggle('liked', Boolean(data.liked));
+            const label = el.querySelector('.wishlist-label');
+            if (label) label.textContent = data.liked ? 'Saved' : 'Save';
+            el.classList.remove('pop');
+            void el.offsetWidth;
+            el.classList.add('pop');
+          });
+        } catch (err) {
+          console.warn('Wishlist toggle failed:', err);
+        }
       });
     });
 

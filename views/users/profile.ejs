@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <%- include("../includes/head.ejs", { title: "Profile & Host Dashboard" }) %>
+  </head>
+  <body class="bg-[#030305] text-white selection:bg-pink-500 selection:text-white">
+    <%- include("../includes/navbar.ejs") %>
+
+    <div class="relative overflow-hidden min-h-screen">
+      <div class="absolute top-0 left-1/4 w-[600px] h-[350px] bg-pink-500/8 rounded-full pointer-events-none -z-10"></div>
+
+      <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-10">
+        <!-- PROFILE OVERVIEW & EDIT -->
+        <div class="grid grid-cols-1 lg:grid-cols-[1fr_1.4fr] gap-6 items-start">
+          <!-- Profile Card -->
+          <div class="rounded-3xl bg-white/[0.02] border border-white/[0.08] backdrop-blur-xl p-6 space-y-5">
+            <div class="flex items-center gap-4">
+              <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-pink-500 to-rose-500 p-0.5 flex-shrink-0 overflow-hidden shadow-[0_0_20px_rgba(255,42,133,0.35)]">
+                <% if (profileUser.avatar) { %>
+                  <img src="<%= profileUser.avatar %>" alt="<%= profileUser.username %>" class="w-full h-full object-cover rounded-[14px]" />
+                <% } else { %>
+                  <div class="w-full h-full bg-[#030305] rounded-[14px] flex items-center justify-center text-pink-400 font-bold text-2xl">
+                    <%= profileUser.username ? profileUser.username.charAt(0).toUpperCase() : 'U' %>
+                  </div>
+                <% } %>
+              </div>
+              <div>
+                <h1 class="stardom-font text-2xl text-white font-light">@<%= profileUser.username %></h1>
+                <p class="text-xs text-zinc-400"><%= profileUser.email %></p>
+              </div>
+            </div>
+
+            <!-- Stats Row -->
+            <div class="grid grid-cols-3 gap-2.5 text-center">
+              <div class="rounded-2xl bg-white/[0.02] border border-white/[0.06] p-3">
+                <strong class="block text-lg text-gradient-pink stardom-font"><%= myListings.length %></strong>
+                <span class="text-[10px] text-zinc-400">Hosted</span>
+              </div>
+              <a href="/bookings" class="rounded-2xl bg-white/[0.02] border border-white/[0.06] p-3 hover:border-pink-500/35 transition">
+                <strong class="block text-lg text-gradient-pink stardom-font"><%= myTripsCount %></strong>
+                <span class="text-[10px] text-zinc-400">My Trips</span>
+              </a>
+              <a href="/bookings" class="rounded-2xl bg-white/[0.02] border border-white/[0.06] p-3 hover:border-pink-500/35 transition">
+                <strong class="block text-lg text-gradient-pink stardom-font"><%= hostBookingsCount %></strong>
+                <span class="text-[10px] text-zinc-400">Guest Stays</span>
+              </a>
+            </div>
+
+            <!-- Edit Profile Form -->
+            <form action="/profile" method="POST" enctype="multipart/form-data" class="space-y-3 pt-4 border-t border-white/[0.06]">
+              <div>
+                <label for="avatarFile" class="block text-[10px] font-bold uppercase tracking-wider text-pink-400 mb-1.5">
+                  Update Profile Avatar (Cloudinary)
+                </label>
+                <input
+                  type="file"
+                  name="avatarFile"
+                  id="avatarFile"
+                  accept="image/png, image/jpeg, image/jpg, image/webp"
+                  class="w-full bg-white/[0.03] border border-white/[0.08] rounded-xl px-3 py-2 text-xs text-zinc-300 file:mr-3 file:py-1 file:px-3 file:rounded-full file:border file:border-pink-500/35 file:bg-pink-500/15 file:text-pink-300 file:text-[10px] file:font-semibold cursor-pointer"
+                />
+              </div>
+
+              <div>
+                <label for="bio" class="block text-[10px] font-bold uppercase tracking-wider text-pink-400 mb-1.5">
+                  Short Bio
+                </label>
+                <textarea
+                  name="bio"
+                  id="bio"
+                  rows="3"
+                  placeholder="Tell travelers or hosts a little about yourself..."
+                  class="w-full bg-white/[0.03] border border-white/[0.08] rounded-xl px-3.5 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-pink-500/60"
+                ><%= profileUser.bio || '' %></textarea>
+              </div>
+
+              <button
+                type="submit"
+                class="w-full py-2.5 rounded-full bg-gradient-to-r from-pink-500 to-rose-500 text-white text-xs font-semibold shadow-[0_0_15px_rgba(255,42,133,0.35)] hover:opacity-95 transition cursor-pointer"
+              >
+                Save Profile
+              </button>
+            </form>
+          </div>
+
+          <!-- Hosted Listings -->
+          <div class="rounded-3xl bg-white/[0.02] border border-white/[0.08] backdrop-blur-xl p-6">
+            <div class="flex items-center justify-between mb-5">
+              <h2 class="stardom-font text-2xl text-gradient-pink font-light">Your Hosted Properties</h2>
+              <a
+                href="/listings/host"
+                class="px-4 py-2 rounded-full bg-pink-500/15 border border-pink-500/35 text-pink-300 hover:bg-pink-500/25 text-xs font-semibold transition"
+              >
+                + Host New
+              </a>
+            </div>
+
+            <% if (myListings && myListings.length > 0) { %>
+              <div class="space-y-3">
+                <% for (let item of myListings) { %>
+                  <div class="rounded-2xl bg-white/[0.02] border border-white/[0.06] p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="flex items-center gap-3 min-w-0">
+                      <img src="<%= item.image %>" alt="<%= item.title %>" class="w-16 h-12 rounded-xl object-cover flex-shrink-0 bg-zinc-900" />
+                      <div class="min-w-0">
+                        <a href="/listings/<%= item._id %>" class="font-semibold text-sm text-white hover:text-pink-300 truncate block"><%= item.title %></a>
+                        <p class="text-[11px] text-zinc-400 truncate"><%= item.location %>, <%= item.country %> · ₹<%= Number(item.price).toLocaleString("en-IN") %>/night</p>
+                      </div>
+                    </div>
+                    <div class="flex items-center gap-2 flex-shrink-0">
+                      <a href="/listings/<%= item._id %>/edit" class="px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/10 hover:border-pink-500/40 text-xs text-zinc-200 transition">Edit</a>
+                      <a href="/listings/<%= item._id %>" class="px-3 py-1.5 rounded-full bg-pink-500/15 border border-pink-500/35 text-xs text-pink-300 transition">View</a>
+                    </div>
+                  </div>
+                <% } %>
+              </div>
+            <% } else { %>
+              <div class="text-center py-10">
+                <p class="text-xs text-zinc-400 mb-4">You haven't hosted any properties yet.</p>
+                <a href="/listings/host" class="px-5 py-2.5 rounded-full bg-gradient-to-r from-pink-500 to-rose-500 text-white text-xs font-semibold">Publish Your First Stay</a>
+              </div>
+            <% } %>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <%- include("../includes/footer.ejs") %>
+  </body>
+</html>

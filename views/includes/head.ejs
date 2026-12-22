@@ -355,8 +355,22 @@
   /* ========================================================
      MINIMAL FROSTED GLASS MODE (LIGHT MODE)
      ======================================================== */
+  html[data-theme="dark"] {
+    color-scheme: dark;
+  }
+
+  html[data-theme="dark"] select option {
+    background-color: #0e0e16;
+    color: #ffffff;
+  }
+
   html[data-theme="light"] {
     color-scheme: light;
+  }
+
+  html[data-theme="light"] select option {
+    background-color: #ffffff;
+    color: #14141c;
   }
 
   /* Soft luminous opacity for floating orbs behind light glass */

@@ -96,23 +96,41 @@
                   </div>
                 </div>
 
-                <!-- Nightly Price -->
-                <div>
-                  <label for="price" class="block text-[11px] font-bold uppercase tracking-wider text-pink-400 mb-1.5">
-                    Nightly Price (₹ INR) <span class="text-red-400">*</span>
-                  </label>
-                  <div class="relative flex items-center">
-                    <span class="absolute left-3.5 text-pink-400 font-bold text-xs">₹</span>
-                    <input
-                      type="number"
-                      name="listing[price]"
-                      id="price"
-                      min="500"
-                      required
-                      value="<%= listing.price %>"
-                      placeholder="Price per night"
-                      class="w-full bg-white/[0.03] border border-white/[0.08] rounded-xl pl-8 pr-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-pink-500/60 focus:bg-zinc-950/70 transition"
-                    />
+                <!-- Nightly Price & Category -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label for="price" class="block text-[11px] font-bold uppercase tracking-wider text-pink-400 mb-1.5">
+                      Nightly Price (₹ INR) <span class="text-red-400">*</span>
+                    </label>
+                    <div class="relative flex items-center">
+                      <span class="absolute left-3.5 text-pink-400 font-bold text-xs">₹</span>
+                      <input
+                        type="number"
+                        name="listing[price]"
+                        id="price"
+                        min="500"
+                        required
+                        value="<%= listing.price %>"
+                        placeholder="Price per night"
+                        class="w-full bg-white/[0.03] border border-white/[0.08] rounded-xl pl-8 pr-3.5 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-pink-500/60 focus:bg-zinc-950/70 transition"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label for="category" class="block text-[11px] font-bold uppercase tracking-wider text-pink-400 mb-1.5">
+                      Category
+                    </label>
+                    <select
+                      name="listing[category]"
+                      id="category"
+                      class="w-full bg-white/[0.03] border border-white/[0.08] rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-pink-500/60 focus:bg-zinc-950/70 transition cursor-pointer"
+                    >
+                      <% const editCats = typeof categories !== 'undefined' ? categories : ["Villas", "Beachfront", "Mountains", "Infinity Pools", "Resorts", "Penthouses", "Boutique Stays"]; %>
+                      <% for (let cat of editCats) { %>
+                        <option value="<%= cat %>" <%= (listing.category || 'Boutique Stays') === cat ? 'selected' : '' %>><%= cat %></option>
+                      <% } %>
+                    </select>
                   </div>
                 </div>
 

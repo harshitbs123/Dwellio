@@ -1,5 +1,15 @@
 const mongoose = require("mongoose");
 
+const LISTING_CATEGORIES = [
+  "Villas",
+  "Beachfront",
+  "Mountains",
+  "Infinity Pools",
+  "Resorts",
+  "Penthouses",
+  "Boutique Stays",
+];
+
 const listSchema = new mongoose.Schema(
   {
     title: {
@@ -18,6 +28,15 @@ const listSchema = new mongoose.Schema(
         v === ""
           ? "https://www.dellaresorts.com/new-images/new-camp-della-exterior-v4.webp"
           : v,
+    },
+    imageFilename: {
+      type: String,
+      default: "",
+    },
+    category: {
+      type: String,
+      enum: LISTING_CATEGORIES,
+      default: "Boutique Stays",
     },
     price: Number,
     location: {
@@ -43,5 +62,6 @@ const listSchema = new mongoose.Schema(
 );
 
 const Listing = mongoose.models.List || mongoose.model("List", listSchema);
+Listing.CATEGORIES = LISTING_CATEGORIES;
 
 module.exports = Listing;

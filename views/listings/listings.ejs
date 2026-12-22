@@ -4,7 +4,16 @@
     <%- include("../includes/head.ejs", { title: "Explore All Stays" }) %>
   </head>
   <body class="bg-[#030305] text-white selection:bg-pink-500 selection:text-white">
-    <% const safeSearch = typeof search !== 'undefined' ? search : ''; var search = safeSearch; const safeListings = typeof listings !== 'undefined' ? listings : []; var listings = safeListings; %>
+    <%
+      const safeSearch = typeof search !== 'undefined' ? search : '';
+      const safeCategory = typeof category !== 'undefined' ? category : '';
+      const safeMinPrice = typeof minPrice !== 'undefined' ? minPrice : '';
+      const safeMaxPrice = typeof maxPrice !== 'undefined' ? maxPrice : '';
+      const safeSort = typeof sort !== 'undefined' ? sort : 'newest';
+      const safeListings = typeof listings !== 'undefined' ? listings : [];
+      const safeCategories = typeof categories !== 'undefined' ? categories : ['Villas', 'Beachfront', 'Mountains', 'Infinity Pools', 'Resorts', 'Penthouses', 'Boutique Stays'];
+      const hasAnyFilter = Boolean(safeSearch || safeCategory || safeMinPrice || safeMaxPrice || (safeSort && safeSort !== 'newest'));
+    %>
     <%- include("../includes/navbar.ejs", { active: "listings" }) %>
 
     <div class="relative overflow-hidden min-h-screen">
@@ -36,87 +45,118 @@
           </a>
         </div>
 
-        <!-- MINIMAL GLASS SEARCH & FILTER BAR -->
-        <div class="my-7 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
-          <!-- Search Form -->
-          <form action="/listings" method="GET" class="flex-1 max-w-md">
-            <div class="relative flex items-center">
+        <!-- SEARCH, PRICE RANGE & SORT BAR -->
+        <form action="/listings" method="GET" class="my-6 p-3.5 rounded-3xl bg-white/[0.02] border border-white/[0.07] backdrop-blur-xl space-y-3">
+          <% if (safeCategory) { %>
+            <input type="hidden" name="category" value="<%= safeCategory %>" />
+          <% } %>
+
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-2.5 items-center">
+            <!-- Keyword Search -->
+            <div class="md:col-span-5 relative flex items-center">
               <i class="fa-solid fa-magnifying-glass absolute left-3.5 text-pink-400 text-xs"></i>
               <input
                 type="text"
                 name="search"
                 placeholder="Search by title, city, or country..."
-                value="<%= typeof search !== 'undefined' ? search : '' %>"
-                class="w-full bg-white/[0.03] border border-white/[0.08] hover:border-pink-500/30 rounded-full pl-9 pr-20 py-2.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-pink-500/60 focus:bg-zinc-950/60 transition backdrop-blur-xl shadow-sm"
+                value="<%= safeSearch %>"
+                class="w-full bg-white/[0.03] border border-white/[0.08] hover:border-pink-500/30 rounded-full pl-9 pr-4 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-pink-500/60 focus:bg-zinc-950/60 transition"
               />
-              <% if (typeof search !== 'undefined' && search) { %>
-                <a
-                  href="/listings"
-                  class="absolute right-12 text-zinc-500 hover:text-white text-xs px-2 py-1"
-                  title="Clear search"
-                >
-                  <i class="fa-solid fa-xmark text-xs"></i>
-                </a>
-              <% } %>
+            </div>
+
+            <!-- Min Price -->
+            <div class="md:col-span-2 relative flex items-center">
+              <span class="absolute left-3 text-pink-400 text-[11px] font-bold">₹</span>
+              <input
+                type="number"
+                name="minPrice"
+                min="0"
+                placeholder="Min price"
+                value="<%= safeMinPrice %>"
+                class="w-full bg-white/[0.03] border border-white/[0.08] rounded-full pl-7 pr-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-pink-500/60 transition"
+              />
+            </div>
+
+            <!-- Max Price -->
+            <div class="md:col-span-2 relative flex items-center">
+              <span class="absolute left-3 text-pink-400 text-[11px] font-bold">₹</span>
+              <input
+                type="number"
+                name="maxPrice"
+                min="0"
+                placeholder="Max price"
+                value="<%= safeMaxPrice %>"
+                class="w-full bg-white/[0.03] border border-white/[0.08] rounded-full pl-7 pr-3 py-2 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-pink-500/60 transition"
+              />
+            </div>
+
+            <!-- Sort Select -->
+            <div class="md:col-span-2">
+              <select
+                name="sort"
+                onchange="this.form.submit()"
+                class="w-full bg-white/[0.03] border border-white/[0.08] rounded-full px-3.5 py-2 text-xs text-white focus:outline-none focus:border-pink-500/60 transition cursor-pointer"
+              >
+                <option value="newest" <%= safeSort === 'newest' ? 'selected' : '' %>>Newest</option>
+                <option value="price_asc" <%= safeSort === 'price_asc' ? 'selected' : '' %>>Price: Low → High</option>
+                <option value="price_desc" <%= safeSort === 'price_desc' ? 'selected' : '' %>>Price: High → Low</option>
+                <option value="rating_desc" <%= safeSort === 'rating_desc' ? 'selected' : '' %>>Top Rated</option>
+              </select>
+            </div>
+
+            <!-- Apply Button -->
+            <div class="md:col-span-1 flex items-center justify-end">
               <button
                 type="submit"
-                class="absolute right-1.5 px-3 py-1 rounded-full bg-pink-500/15 hover:bg-pink-500 hover:text-white text-pink-300 text-[11px] font-semibold border border-pink-500/25 transition cursor-pointer"
+                class="w-full px-3 py-2 rounded-full bg-gradient-to-r from-pink-500 to-rose-500 text-white text-xs font-semibold shadow-[0_0_14px_rgba(255,42,133,0.35)] hover:opacity-95 transition cursor-pointer"
               >
-                Find
+                Go
               </button>
             </div>
-          </form>
+          </div>
 
-          <!-- Quick Category Filters (Minimal Glass Pills) -->
-          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1 text-xs zodiac-font">
+          <!-- Quick Category Pills -->
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1 text-xs zodiac-font">
             <a
-              href="/listings"
-              class="px-3.5 py-1.5 rounded-full border text-xs <%= (!search) ? 'bg-pink-500/20 text-pink-300 font-medium border-pink-500/40 shadow-[0_0_12px_rgba(255,42,133,0.25)]' : 'bg-white/[0.02] text-zinc-400 border-white/[0.06] hover:border-pink-500/30' %> transition flex-shrink-0"
+              href="/listings?<%= new URLSearchParams({ ...(safeSearch && { search: safeSearch }), ...(safeMinPrice && { minPrice: safeMinPrice }), ...(safeMaxPrice && { maxPrice: safeMaxPrice }), ...(safeSort !== 'newest' && { sort: safeSort }) }).toString() %>"
+              class="px-3.5 py-1.5 rounded-full border text-xs <%= (!safeCategory) ? 'bg-pink-500/20 text-pink-300 font-medium border-pink-500/40 shadow-[0_0_12px_rgba(255,42,133,0.25)]' : 'bg-white/[0.02] text-zinc-400 border-white/[0.06] hover:border-pink-500/30' %> transition flex-shrink-0"
             >
               All
             </a>
-            <a
-              href="/listings?search=Villa"
-              class="px-3.5 py-1.5 rounded-full border text-xs <%= (search === 'Villa') ? 'bg-pink-500/20 text-pink-300 font-medium border-pink-500/40 shadow-[0_0_12px_rgba(255,42,133,0.25)]' : 'bg-white/[0.02] text-zinc-400 border-white/[0.06] hover:border-pink-500/30' %> transition flex-shrink-0"
-            >
-              Villas
-            </a>
-            <a
-              href="/listings?search=Beach"
-              class="px-3.5 py-1.5 rounded-full border text-xs <%= (search === 'Beach') ? 'bg-pink-500/20 text-pink-300 font-medium border-pink-500/40 shadow-[0_0_12px_rgba(255,42,133,0.25)]' : 'bg-white/[0.02] text-zinc-400 border-white/[0.06] hover:border-pink-500/30' %> transition flex-shrink-0"
-            >
-              Beachfront
-            </a>
-            <a
-              href="/listings?search=Resort"
-              class="px-3.5 py-1.5 rounded-full border text-xs <%= (search === 'Resort') ? 'bg-pink-500/20 text-pink-300 font-medium border-pink-500/40 shadow-[0_0_12px_rgba(255,42,133,0.25)]' : 'bg-white/[0.02] text-zinc-400 border-white/[0.06] hover:border-pink-500/30' %> transition flex-shrink-0"
-            >
-              Resorts
-            </a>
-            <a
-              href="/listings?search=Mountain"
-              class="px-3.5 py-1.5 rounded-full border text-xs <%= (search === 'Mountain') ? 'bg-pink-500/20 text-pink-300 font-medium border-pink-500/40 shadow-[0_0_12px_rgba(255,42,133,0.25)]' : 'bg-white/[0.02] text-zinc-400 border-white/[0.06] hover:border-pink-500/30' %> transition flex-shrink-0"
-            >
-              Mountains
-            </a>
+            <% for (let cat of safeCategories) { %>
+              <% const catParams = new URLSearchParams({ category: cat, ...(safeSearch && { search: safeSearch }), ...(safeMinPrice && { minPrice: safeMinPrice }), ...(safeMaxPrice && { maxPrice: safeMaxPrice }), ...(safeSort !== 'newest' && { sort: safeSort }) }).toString(); %>
+              <a
+                href="/listings?<%= catParams %>"
+                class="px-3.5 py-1.5 rounded-full border text-xs <%= (safeCategory === cat) ? 'bg-pink-500/20 text-pink-300 font-medium border-pink-500/40 shadow-[0_0_12px_rgba(255,42,133,0.25)]' : 'bg-white/[0.02] text-zinc-400 border-white/[0.06] hover:border-pink-500/30' %> transition flex-shrink-0"
+              >
+                <%= cat %>
+              </a>
+            <% } %>
           </div>
-        </div>
+        </form>
 
-        <!-- SEARCH RESULT SUMMARY -->
-        <% if (typeof search !== 'undefined' && search) { %>
+        <!-- RESULT SUMMARY -->
+        <% if (hasAnyFilter) { %>
           <div class="mb-5 flex items-center justify-between text-xs text-zinc-400">
             <p>
-              Showing results for: <span class="text-pink-400 font-medium">"<%= search %>"</span>
-              (<%= listings.length %> found)
+              Showing <span class="text-pink-400 font-medium"><%= safeListings.length %></span>
+              <%= safeListings.length === 1 ? 'stay' : 'stays' %>
+              <% if (safeCategory) { %> in <span class="text-white font-medium"><%= safeCategory %></span><% } %>
+              <% if (safeSearch) { %> matching "<span class="text-pink-400 font-medium"><%= safeSearch %></span>"<% } %>
             </p>
-            <a href="/listings" class="text-pink-400 hover:underline">Clear filter</a>
+            <a href="/listings" class="text-pink-400 hover:underline">Reset all filters</a>
           </div>
         <% } %>
 
         <!-- LISTINGS GRID -->
-        <% if (typeof listings !== 'undefined' && listings.length > 0) { %>
+        <% if (safeListings.length > 0) { %>
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
-            <% for (let listing of listings) { %>
+            <% for (let listing of safeListings) { %>
+              <%
+                const revCount = listing.reviews ? listing.reviews.length : 0;
+                const avg = revCount > 0 ? (listing.reviews.reduce((s, r) => s + (Number(r.rating) || 0), 0) / revCount).toFixed(1) : null;
+                const isSaved = Boolean(typeof currUser !== 'undefined' && currUser && Array.isArray(currUser.wishlist) && currUser.wishlist.some(w => w.toString() === listing._id.toString()));
+              %>
               <a href="/listings/<%= listing._id %>" class="group block">
                 <article
                   class="rounded-3xl bg-white/[0.02] border border-white/[0.07] backdrop-blur-xl p-3.5 transition-all duration-300 hover:border-pink-500/50 hover:shadow-[0_10px_35px_rgba(255,42,133,0.22)] hover:-translate-y-1 flex flex-col h-full relative"
@@ -132,17 +172,18 @@
                     />
 
                     <!-- Top Left Badge -->
-                    <div class="absolute top-2.5 left-2.5">
+                    <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5">
                       <span class="px-2.5 py-1 rounded-full text-[10px] font-semibold bg-black/60 backdrop-blur-md text-pink-300 border border-pink-500/30 flex items-center gap-1 shadow-md">
                         <i class="fa-solid fa-star text-pink-400 text-[9px]"></i>
-                        <span>Superhost</span>
+                        <span><%= avg ? `${avg} (${revCount})` : 'New' %></span>
                       </span>
                     </div>
 
                     <!-- Top Right Wishlist Heart -->
                     <button
                       type="button"
-                      class="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-black/50 backdrop-blur-md border border-white/15 text-white/80 hover:text-pink-400 hover:scale-110 flex items-center justify-center transition cursor-pointer"
+                      data-listing-id="<%= listing._id %>"
+                      class="heart-btn-motion <%= isSaved ? 'liked' : '' %> absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-black/50 backdrop-blur-md border border-white/15 text-white/80 hover:text-pink-400 flex items-center justify-center transition cursor-pointer"
                       aria-label="Wishlist property"
                     >
                       <i class="fa-regular fa-heart text-[11px]"></i>
@@ -152,9 +193,16 @@
                   <!-- Content Details -->
                   <div class="flex-1 flex flex-col justify-between">
                     <div>
-                      <h2 class="stardom-font text-lg text-gradient-pink font-light tracking-wide line-clamp-1 group-hover:opacity-95">
-                        <%= listing.title %>
-                      </h2>
+                      <div class="flex items-center justify-between gap-2">
+                        <h2 class="stardom-font text-lg text-gradient-pink font-light tracking-wide line-clamp-1 group-hover:opacity-95">
+                          <%= listing.title %>
+                        </h2>
+                        <% if (listing.category) { %>
+                          <span class="flex-shrink-0 text-[9px] px-2 py-0.5 rounded-full bg-white/[0.04] border border-white/[0.08] text-zinc-400">
+                            <%= listing.category %>
+                          </span>
+                        <% } %>
+                      </div>
 
                       <p class="zodiac-font text-xs text-zinc-400 mt-1 flex items-center justify-between gap-2 font-light">
                         <span class="flex items-center gap-1.5 line-clamp-1">
@@ -201,7 +249,7 @@
             </div>
             <h2 class="zodiac-font text-xl font-light text-white">No Stays Found</h2>
             <p class="zodiac-font text-xs text-zinc-400 mt-1.5 mb-5 font-light">
-              We couldn't find any listings matching your search. Try another location or host your own property!
+              We couldn't find any listings matching those filters. Try widening your price range or search term!
             </p>
             <div class="flex items-center justify-center gap-3">
               <a

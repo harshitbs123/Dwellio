@@ -74,13 +74,13 @@
         All Stays
       </a>
       <a
-        href="/listings?search=Villa"
+        href="/listings?category=Villas"
         class="transition hover:text-pink-300 <%= (typeof active !== 'undefined' && active === 'villas') ? 'text-pink-400 font-semibold' : 'hover:text-white' %>"
       >
         Villas
       </a>
       <a
-        href="/listings?search=Resort"
+        href="/listings?category=Resorts"
         class="transition hover:text-pink-300 <%= (typeof active !== 'undefined' && active === 'beachfront') ? 'text-pink-400 font-semibold' : 'hover:text-white' %>"
       >
         Resorts
@@ -130,8 +130,12 @@
             aria-expanded="false"
           >
             <!-- User Avatar Circle -->
-            <div class="w-6 h-6 rounded-full bg-gradient-to-tr from-pink-500 to-rose-400 text-white flex items-center justify-center font-bold text-[10px] shadow-[0_0_10px_rgba(255,42,133,0.5)]">
-              <%= safeUser.username ? safeUser.username.charAt(0).toUpperCase() : "U" %>
+            <div class="w-6 h-6 rounded-full bg-gradient-to-tr from-pink-500 to-rose-400 text-white flex items-center justify-center font-bold text-[10px] shadow-[0_0_10px_rgba(255,42,133,0.5)] overflow-hidden">
+              <% if (safeUser.avatar) { %>
+                <img src="<%= safeUser.avatar %>" alt="<%= safeUser.username %>" class="w-full h-full object-cover" />
+              <% } else { %>
+                <%= safeUser.username ? safeUser.username.charAt(0).toUpperCase() : "U" %>
+              <% } %>
             </div>
             <span class="text-[11px] font-medium max-w-[90px] truncate"><%= safeUser.username %></span>
             <i class="fa-solid fa-chevron-down text-[8px] text-zinc-400 group-hover:text-pink-400 group-hover:rotate-180 transition-transform duration-200"></i>
@@ -156,6 +160,27 @@
 
               <!-- Menu Actions -->
               <div class="p-1.5 space-y-0.5 text-xs text-zinc-300">
+                <a
+                  href="/profile"
+                  class="flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-pink-500/10 hover:text-pink-300 transition"
+                >
+                  <i class="fa-solid fa-user text-[10px] text-pink-400"></i>
+                  <span>Profile &amp; Dashboard</span>
+                </a>
+                <a
+                  href="/bookings"
+                  class="flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-pink-500/10 hover:text-pink-300 transition"
+                >
+                  <i class="fa-solid fa-suitcase-rolling text-[10px] text-pink-400"></i>
+                  <span>My Trips &amp; Bookings</span>
+                </a>
+                <a
+                  href="/wishlist"
+                  class="flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-pink-500/10 hover:text-pink-300 transition"
+                >
+                  <i class="fa-solid fa-heart text-[10px] text-pink-400"></i>
+                  <span>Saved Stays</span>
+                </a>
                 <a
                   href="/listings/host"
                   class="flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-pink-500/10 hover:text-pink-300 transition"
@@ -241,14 +266,14 @@
         <i class="fa-solid fa-chevron-right text-[10px] text-pink-400/50"></i>
       </a>
       <a
-        href="/listings?search=Villa"
+        href="/listings?category=Villas"
         class="px-3 py-2 rounded-xl hover:bg-pink-500/10 hover:text-pink-300 transition flex items-center justify-between"
       >
         <span>Villas</span>
         <i class="fa-solid fa-chevron-right text-[10px] text-pink-400/50"></i>
       </a>
       <a
-        href="/listings?search=Resort"
+        href="/listings?category=Resorts"
         class="px-3 py-2 rounded-xl hover:bg-pink-500/10 hover:text-pink-300 transition flex items-center justify-between"
       >
         <span>Resorts</span>
@@ -307,6 +332,27 @@
               <p class="text-[10px] text-zinc-400 font-light mt-0.5"><%= safeUser.email %></p>
             <% } %>
           </div>
+          <a
+            href="/profile"
+            class="px-3 py-2 rounded-xl hover:bg-pink-500/10 hover:text-pink-300 transition flex items-center justify-between"
+          >
+            <span class="flex items-center gap-2"><i class="fa-solid fa-user text-[10px] text-pink-400"></i> Profile &amp; Dashboard</span>
+            <i class="fa-solid fa-chevron-right text-[10px] text-pink-400/50"></i>
+          </a>
+          <a
+            href="/bookings"
+            class="px-3 py-2 rounded-xl hover:bg-pink-500/10 hover:text-pink-300 transition flex items-center justify-between"
+          >
+            <span class="flex items-center gap-2"><i class="fa-solid fa-suitcase-rolling text-[10px] text-pink-400"></i> My Trips</span>
+            <i class="fa-solid fa-chevron-right text-[10px] text-pink-400/50"></i>
+          </a>
+          <a
+            href="/wishlist"
+            class="px-3 py-2 rounded-xl hover:bg-pink-500/10 hover:text-pink-300 transition flex items-center justify-between"
+          >
+            <span class="flex items-center gap-2"><i class="fa-solid fa-heart text-[10px] text-pink-400"></i> Saved Stays</span>
+            <i class="fa-solid fa-chevron-right text-[10px] text-pink-400/50"></i>
+          </a>
           <a
             href="/logout"
             class="px-3 py-2 rounded-xl text-rose-400 hover:bg-rose-500/10 hover:text-rose-300 transition flex items-center justify-between font-medium"

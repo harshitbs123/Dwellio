@@ -70,7 +70,8 @@ app.use((req, res, next) => {
 // Routes
 const listingRoutes = require("./routes/listing");
 const reviewRoutes = require("./routes/review");
-const userRoutes = require("./routes/user")
+const userRoutes = require("./routes/user");
+const bookingRoutes = require("./routes/booking");
 
 // Models & Error Utilities
 const Listing = require("./Models/listing");
@@ -111,8 +112,18 @@ app.get("/test", (req, res) => {
   res.redirect("/");
 });
 
+// Health check for Render / UptimeRobot
+app.get("/health", (req, res) => {
+  res.status(200).json({
+    status: "ok",
+    db: mongoose.connection.readyState === 1 ? "connected" : "disconnected",
+    uptime: Math.round(process.uptime()),
+  });
+});
+
 // Mount Routers
 app.use("/", userRoutes);
+app.use("/", bookingRoutes);
 app.use("/listings", listingRoutes);
 app.use("/listings/:id/reviews", reviewRoutes);
 

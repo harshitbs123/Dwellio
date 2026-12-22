@@ -138,32 +138,32 @@
             <span>All Escapes</span>
           </a>
 
-          <a href="/listings?search=Villa" class="category-pill flex items-center gap-2 px-3 py-1.5 rounded-full text-zinc-400 hover:text-pink-300 hover:bg-white/[0.03] transition text-xs font-light flex-shrink-0">
+          <a href="/listings?category=Villas" class="category-pill flex items-center gap-2 px-3 py-1.5 rounded-full text-zinc-400 hover:text-pink-300 hover:bg-white/[0.03] transition text-xs font-light flex-shrink-0">
             <i class="fa-solid fa-hotel text-xs"></i>
             <span>Villas</span>
           </a>
 
-          <a href="/listings?search=Beach" class="category-pill flex items-center gap-2 px-3 py-1.5 rounded-full text-zinc-400 hover:text-pink-300 hover:bg-white/[0.03] transition text-xs font-light flex-shrink-0">
+          <a href="/listings?category=Beachfront" class="category-pill flex items-center gap-2 px-3 py-1.5 rounded-full text-zinc-400 hover:text-pink-300 hover:bg-white/[0.03] transition text-xs font-light flex-shrink-0">
             <i class="fa-solid fa-umbrella-beach text-xs"></i>
             <span>Beachfront</span>
           </a>
 
-          <a href="/listings?search=Mountain" class="category-pill flex items-center gap-2 px-3 py-1.5 rounded-full text-zinc-400 hover:text-pink-300 hover:bg-white/[0.03] transition text-xs font-light flex-shrink-0">
+          <a href="/listings?category=Mountains" class="category-pill flex items-center gap-2 px-3 py-1.5 rounded-full text-zinc-400 hover:text-pink-300 hover:bg-white/[0.03] transition text-xs font-light flex-shrink-0">
             <i class="fa-solid fa-mountain-sun text-xs"></i>
             <span>Mountains</span>
           </a>
 
-          <a href="/listings?search=Pool" class="category-pill flex items-center gap-2 px-3 py-1.5 rounded-full text-zinc-400 hover:text-pink-300 hover:bg-white/[0.03] transition text-xs font-light flex-shrink-0">
+          <a href="/listings?category=Infinity+Pools" class="category-pill flex items-center gap-2 px-3 py-1.5 rounded-full text-zinc-400 hover:text-pink-300 hover:bg-white/[0.03] transition text-xs font-light flex-shrink-0">
             <i class="fa-solid fa-water-ladder text-xs"></i>
             <span>Infinity Pools</span>
           </a>
 
-          <a href="/listings?search=Resort" class="category-pill flex items-center gap-2 px-3 py-1.5 rounded-full text-zinc-400 hover:text-pink-300 hover:bg-white/[0.03] transition text-xs font-light flex-shrink-0">
+          <a href="/listings?category=Resorts" class="category-pill flex items-center gap-2 px-3 py-1.5 rounded-full text-zinc-400 hover:text-pink-300 hover:bg-white/[0.03] transition text-xs font-light flex-shrink-0">
             <i class="fa-solid fa-tree text-xs"></i>
             <span>Resorts</span>
           </a>
 
-          <a href="/listings?search=Penthouse" class="category-pill flex items-center gap-2 px-3 py-1.5 rounded-full text-zinc-400 hover:text-pink-300 hover:bg-white/[0.03] transition text-xs font-light flex-shrink-0">
+          <a href="/listings?category=Penthouses" class="category-pill flex items-center gap-2 px-3 py-1.5 rounded-full text-zinc-400 hover:text-pink-300 hover:bg-white/[0.03] transition text-xs font-light flex-shrink-0">
             <i class="fa-solid fa-city text-xs"></i>
             <span>Penthouses</span>
           </a>
@@ -215,10 +215,12 @@
                       </span>
                     </div>
 
-                    <!-- Heart/Save Icon with Pop Animation -->
+                    <!-- Heart/Save Icon with Persistent Wishlist -->
+                    <% const isSavedLanding = Boolean(typeof currUser !== 'undefined' && currUser && Array.isArray(currUser.wishlist) && currUser.wishlist.some(w => w.toString() === listing._id.toString())); %>
                     <button
                       type="button"
-                      class="heart-btn-motion absolute top-2.5 right-2.5 z-10 w-7 h-7 rounded-full bg-black/50 backdrop-blur-md border border-white/15 text-white/80 hover:text-pink-400 flex items-center justify-center transition cursor-pointer"
+                      data-listing-id="<%= listing._id %>"
+                      class="heart-btn-motion <%= isSavedLanding ? 'liked' : '' %> absolute top-2.5 right-2.5 z-10 w-7 h-7 rounded-full bg-black/50 backdrop-blur-md border border-white/15 text-white/80 hover:text-pink-400 flex items-center justify-center transition cursor-pointer"
                       aria-label="Save listing"
                     >
                       <i class="fa-regular fa-heart text-[11px]"></i>
