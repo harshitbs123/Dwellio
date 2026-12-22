@@ -632,9 +632,9 @@
             mapEl.classList.remove("flex", "items-center", "justify-center");
 
             const map = L.map("listingMap", { scrollWheelZoom: false }).setView([coords.lat, coords.lon], coords.zoom);
-            L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
-              attribution: "&copy; OpenStreetMap &copy; CARTO",
-              maxZoom: 18,
+            L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+              attribution: "&copy; OpenStreetMap contributors",
+              maxZoom: 19,
             }).addTo(map);
 
             L.circle([coords.lat, coords.lon], {
