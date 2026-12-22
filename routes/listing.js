@@ -1,5 +1,8 @@
 const express = require("express");
 const router = express.Router();
+const multer = require("multer");
+const { storage } = require("../cloudConfig");
+const upload = multer({ storage });
 const Listing = require("../Models/listing");
 const wrapAsync = require("../utils/wrapAsync");
 const ExpressError = require("../utils/ExpressError");
@@ -68,8 +71,13 @@ router.get("/host", isLoggedIn, (req, res) => {
 router.post(
   "/",
   isLoggedIn,
+  upload.single("imageFile"),
   wrapAsync(async (req, res) => {
-    const newListing = new Listing(req.body.listing);
+    const listingData = { ...(req.body.listing || {}) };
+    if (req.file && req.file.path) {
+      listingData.image = req.file.path;
+    }
+    const newListing = new Listing(listingData);
     newListing.owner = req.user._id;
     await newListing.save();
     req.flash("success", "Listing successfully created!");
@@ -112,9 +120,16 @@ router.patch(
   "/:id",
   isLoggedIn,
   isOwner,
+  upload.single("imageFile"),
   wrapAsync(async (req, res) => {
     let { id } = req.params;
-    await Listing.findByIdAndUpdate(id, req.body.listing);
+    const listingData = { ...(req.body.listing || {}) };
+    if (req.file && req.file.path) {
+      listingData.image = req.file.path;
+    } else if (!listingData.image || listingData.image.trim() === "") {
+      delete listingData.image;
+    }
+    await Listing.findByIdAndUpdate(id, listingData);
     req.flash("success", "Listing updated successfully!");
     res.redirect(`/listings/${id}`);
   }),

@@ -1,20 +1,51 @@
+if (process.env.NODE_ENV !== "production") {
+  require("dotenv").config();
+}
+
 const express = require("express");
 const app = express();
-const port = 3030;
+const port = process.env.PORT || 3030;
 const session = require("express-session");
+const { MongoStore } = require("connect-mongo");
 const flash = require("connect-flash");
 const mongoose = require("mongoose");
 const methodOverride = require("method-override");
 const path = require("path");
 const passport = require("passport");
 const LocalStrategy = require("passport-local");
-const User = require("./Models/user")
+const User = require("./Models/user");
+
+const dbUrl = process.env.ATLASDB_URL || "mongodb://127.0.0.1:27017/rentora";
+const sessionSecret = process.env.SESSION_SECRET || "dwellio_dev_secret_change_in_prod";
+
+// Trust Render's reverse proxy for secure cookies
+app.set("trust proxy", 1);
+
+const store = MongoStore.create({
+  mongoUrl: dbUrl,
+  crypto: {
+    secret: sessionSecret,
+  },
+  touchAfter: 24 * 3600,
+});
+
+store.on("error", (err) => {
+  console.log("ERROR in MONGO SESSION STORE:", err.message);
+});
+
 // SESSION
 app.use(
   session({
-    secret: "mysecretstring",
+    store,
+    secret: sessionSecret,
     resave: false,
-    saveUninitialized: true,
+    saveUninitialized: false,
+    cookie: {
+      maxAge: 7 * 24 * 60 * 60 * 1000,
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+    },
   }),
 );
 app.use(passport.initialize());
@@ -57,7 +88,7 @@ app.use("/assets", express.static(path.join(__dirname, "assets")));
 
 // Connect to MongoDB
 mongoose
-  .connect("mongodb://127.0.0.1:27017/rentora")
+  .connect(dbUrl)
   .then(() => console.log("Connected to MongoDB (rentora database)"))
   .catch((err) => console.log("MongoDB connection error:", err.message));
 
