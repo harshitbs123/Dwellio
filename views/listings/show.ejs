@@ -4,7 +4,7 @@
     <%- include("../includes/head.ejs", { title: (typeof listing !== 'undefined' && listing ? listing.title : 'Stay Details') }) %>
     <!-- Leaflet Maps CSS & JS (Zero API-key interactive map) -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   </head>
   <body class="bg-[#030305] text-white selection:bg-pink-500 selection:text-white">
     <%
@@ -564,45 +564,118 @@
           recalc();
         }
 
-        // 2. Interactive Leaflet Location Map (Geocoded via OpenStreetMap Nominatim)
-        window.addEventListener("DOMContentLoaded", async () => {
+        // 2. Interactive Leaflet Location Map (Progressive Geocoding: Photon + Nominatim)
+        async function geocodeAddress(rawLocation, rawCountry) {
+          const cleanParts = String(rawLocation || "")
+            .split(",")
+            .map((p) => p.replace(/\b\d{5,6}\b/g, "").trim())
+            .filter(Boolean);
+          const country = String(rawCountry || "").trim();
+
+          const candidates = [];
+          if (cleanParts.length > 0) {
+            candidates.push([...cleanParts, country].filter(Boolean).join(", "));
+          }
+          // Try progressively shorter suffixes (e.g. "Lonavala, Maharashtra, India" -> "Maharashtra, India")
+          for (let i = 1; i < cleanParts.length; i++) {
+            candidates.push([...cleanParts.slice(i), country].filter(Boolean).join(", "));
+          }
+          if (country) candidates.push(country);
+
+          const uniqueQueries = [...new Set(candidates)].filter(Boolean);
+
+          for (const q of uniqueQueries) {
+            // Try Photon (great for long/resort addresses)
+            try {
+              const pRes = await fetch(`https://photon.komoot.io/api/?q=${encodeURIComponent(q)}&limit=1`);
+              if (pRes.ok) {
+                const pData = await pRes.json();
+                if (pData && Array.isArray(pData.features) && pData.features.length > 0) {
+                  const [lon, lat] = pData.features[0].geometry.coordinates;
+                  return { lat, lon, zoom: q === uniqueQueries[uniqueQueries.length - 1] && cleanParts.length > 0 ? 5 : 12 };
+                }
+              }
+            } catch (_) {}
+
+            // Fallback to OpenStreetMap Nominatim
+            try {
+              const nRes = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(q)}`);
+              if (nRes.ok) {
+                const nData = await nRes.json();
+                if (Array.isArray(nData) && nData.length > 0) {
+                  return {
+                    lat: parseFloat(nData[0].lat),
+                    lon: parseFloat(nData[0].lon),
+                    zoom: q === uniqueQueries[uniqueQueries.length - 1] && cleanParts.length > 0 ? 5 : 12,
+                  };
+                }
+              }
+            } catch (_) {}
+          }
+          return null;
+        }
+
+        async function initListingMap() {
           const mapEl = document.getElementById("listingMap");
           const fallback = document.getElementById("mapFallback");
           if (!mapEl || typeof L === "undefined") return;
 
-          const query = <%- JSON.stringify((safeListing.location || '') + ', ' + (safeListing.country || '')) %>;
-          if (!query.trim()) return;
+          const rawLocation = <%- JSON.stringify(safeListing.location || '') %>;
+          const rawCountry = <%- JSON.stringify(safeListing.country || '') %>;
+          if (!rawLocation.trim() && !rawCountry.trim()) return;
 
           try {
-            const resp = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(query)}`);
-            const results = await resp.json();
-            if (!Array.isArray(results) || results.length === 0) return;
+            const coords = await geocodeAddress(rawLocation, rawCountry);
+            if (!coords) return;
 
-            const lat = parseFloat(results[0].lat);
-            const lon = parseFloat(results[0].lon);
             if (fallback) fallback.remove();
+            mapEl.classList.remove("flex", "items-center", "justify-center");
 
-            const map = L.map("listingMap", { scrollWheelZoom: false }).setView([lat, lon], 12);
+            const map = L.map("listingMap", { scrollWheelZoom: false }).setView([coords.lat, coords.lon], coords.zoom);
             L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
               attribution: "&copy; OpenStreetMap &copy; CARTO",
               maxZoom: 18,
             }).addTo(map);
 
-            L.circle([lat, lon], {
+            L.circle([coords.lat, coords.lon], {
               color: "#ff2a85",
               fillColor: "#ff2a85",
-              fillOpacity: 0.25,
-              radius: 1200,
+              fillOpacity: 0.22,
+              radius: coords.zoom >= 10 ? 1400 : 25000,
             }).addTo(map);
 
-            L.marker([lat, lon])
+            const pinkPin = L.divIcon({
+              className: "",
+              html: `<div style="width:28px;height:28px;border-radius:9999px;background:linear-gradient(135deg,#ff2a85,#f43f5e);border:2px solid #fff;box-shadow:0 0 14px rgba(255,42,133,0.75);display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;"><i class="fa-solid fa-house"></i></div>`,
+              iconSize: [28, 28],
+              iconAnchor: [14, 14],
+              popupAnchor: [0, -14],
+            });
+
+            const popupEl = document.createElement("div");
+            const titleStrong = document.createElement("strong");
+            titleStrong.textContent = <%- JSON.stringify(safeListing.title || 'Dwellio Stay') %>;
+            const locSpan = document.createElement("div");
+            locSpan.textContent = rawLocation;
+            popupEl.appendChild(titleStrong);
+            popupEl.appendChild(locSpan);
+
+            L.marker([coords.lat, coords.lon], { icon: pinkPin })
               .addTo(map)
-              .bindPopup(`<strong>${<%- JSON.stringify(safeListing.title || 'Dwellio Stay') %>}</strong><br>${<%- JSON.stringify(safeListing.location || '') %>}`)
+              .bindPopup(popupEl)
               .openPopup();
+
+            setTimeout(() => map.invalidateSize(), 150);
           } catch (e) {
             // Keep clean fallback card if geocoding unavailable
           }
-        });
+        }
+
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", initListingMap);
+        } else {
+          initListingMap();
+        }
       })();
     </script>
 
